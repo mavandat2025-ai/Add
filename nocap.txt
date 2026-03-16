@@ -1,0 +1,67 @@
+-- Silent Aim Menu (Draggable)
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local Mouse = LocalPlayer:GetMouse()
+
+local SilentAim = false
+local Range = 10
+
+-- GUI
+local gui = Instance.new("ScreenGui",game.CoreGui)
+
+local frame = Instance.new("Frame",gui)
+frame.Size = UDim2.new(0,220,0,120)
+frame.Position = UDim2.new(0.5,-110,0.5,-60)
+frame.BackgroundColor3 = Color3.fromRGB(120,0,60)
+frame.Active = true
+frame.Draggable = true -- kéo menu
+
+local title = Instance.new("TextLabel",frame)
+title.Size = UDim2.new(1,0,0,30)
+title.BackgroundColor3 = Color3.fromRGB(180,0,80)
+title.Text = "Silent Aim Menu"
+title.TextScaled = true
+
+local button = Instance.new("TextButton",frame)
+button.Size = UDim2.new(0.8,0,0,40)
+button.Position = UDim2.new(0.1,0,0.5,0)
+button.Text = "Silent Aim OFF"
+button.BackgroundColor3 = Color3.fromRGB(200,200,200)
+button.TextScaled = true
+
+button.MouseButton1Click:Connect(function()
+    SilentAim = not SilentAim
+    button.Text = SilentAim and "Silent Aim ON" or "Silent Aim OFF"
+end)
+
+-- Find nearest player
+function getClosest()
+    local closest=nil
+    local dist=Range
+
+    for _,v in pairs(Players:GetPlayers()) do
+        if v ~= LocalPlayer and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+            local mag = (v.Character.HumanoidRootPart.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+            if mag < dist then
+                dist = mag
+                closest = v
+            end
+        end
+    end
+
+    return closest
+end
+
+-- Aim when shooting
+Mouse.Button1Down:Connect(function()
+    if SilentAim then
+        local target = getClosest()
+        if target and target.Character then
+            local head = target.Character:FindFirstChild("Head")
+            if head then
+                workspace.CurrentCamera.CFrame = CFrame.new(workspace.CurrentCamera.CFrame.Position,head.Position)
+            end
+        end
+    end
+end)
